@@ -1,10 +1,16 @@
-
 [package]
 name = "meshsync-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 authors.workspace = true
+repository.workspace = true
+documentation = "https://docs.rs/meshsync-core"
+description = "Core identity, operations, vector clocks, operation logs, and replica state for MeshSync."
+readme = "README.md"
+exclude = ["Cargo.lock"]
+keywords = ["replication", "offline-first", "vector-clock", "distributed"]
+categories = ["data-structures", "development-tools"]
 
 [dependencies]
 uuid = { version = "1", features = ["v4", "serde"] }

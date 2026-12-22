@@ -21,3 +21,6 @@
 # OS files
 .DS_Store
 Thumbs.db
+
+# Publishing preparation backups
+/backups/

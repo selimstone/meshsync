@@ -1,9 +1,17 @@
-
 [package]
 name = "meshsync-sync"
-version = "0.1.0"
-edition = "2024"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+documentation = "https://docs.rs/meshsync-sync"
+description = "In-process anti-entropy and operation synchronization primitives for MeshSync."
+readme = "README.md"
+exclude = ["Cargo.lock"]
+keywords = ["replication", "anti-entropy", "synchronization", "distributed"]
+categories = ["network-programming", "development-tools"]
 
 [dependencies]
-meshsync-core = { path = "../meshsync-core" }
+meshsync-core = { version = "0.1.0", path = "../meshsync-core" }
 thiserror = "2"
