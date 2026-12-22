@@ -1,4 +1,4 @@
-[workspace]
+﻿[workspace]
 resolver = "2"
 
 members = [
@@ -8,7 +8,9 @@ members = [
     "crates/meshsync-sync",
     "crates/meshsync-transport",
     "apps/meshsync-cli",
-]
+
+    "crates/meshsync-discovery",
+    "apps/meshsync-node",]
 
 [workspace.package]
 version = "0.1.0"
@@ -18,3 +20,4 @@ authors = ["MeshSync Contributors"]
 repository = "https://github.com/selimstone/meshsync"
 
 [workspace.dependencies]
+

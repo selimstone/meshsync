@@ -24,3 +24,10 @@ Thumbs.db
 
 # Publishing preparation backups
 /backups/
+*.key
+*.pem
+*.der
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+/certs/
