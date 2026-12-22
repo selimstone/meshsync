@@ -1,3 +1,4 @@
-mod operation;
+﻿#[path = "operation.rs"]
+mod operation_impl;
 
-pub use operation::Operation;
+pub use operation_impl::Operation;
