@@ -1,4 +1,4 @@
-[package]
+﻿[package]
 name = "meshsync-storage"
 version.workspace = true
 edition.workspace = true
@@ -8,3 +8,10 @@ repository.workspace = true
 publish = false
 
 [dependencies]
+meshsync-core = { path = "../meshsync-core" }
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde_json = "1"
+thiserror = "2"
+
+[dev-dependencies]
+tempfile = "3"
