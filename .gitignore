@@ -1,0 +1,23 @@
+﻿# Rust build artifacts
+/target/
+
+# Visual Studio
+.vs/
+**/.vs/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# MeshSync backups
+*.meshsync-v010.bak
+*.bak
+
+# Editor files
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
