@@ -1,5 +1,7 @@
-mod replica;
+﻿#[path = "replica.rs"]
+mod replica_impl;
+
 mod state;
 
-pub use replica::{Replica, ReplicaError};
+pub use replica_impl::{Replica, ReplicaError};
 pub use state::ReplicaState;
