@@ -635,11 +635,11 @@ checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
 
 [[package]]
 name = "meshsync-cli"
-version = "0.1.0"
+version = "0.2.0"
 
 [[package]]
 name = "meshsync-core"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "serde",
  "thiserror",
@@ -648,7 +648,7 @@ dependencies = [
 
 [[package]]
 name = "meshsync-crdt"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "meshsync-core",
  "proptest",
@@ -659,7 +659,7 @@ dependencies = [
 
 [[package]]
 name = "meshsync-discovery"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "mdns-sd",
  "thiserror",
@@ -667,7 +667,7 @@ dependencies = [
 
 [[package]]
 name = "meshsync-node"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "clap",
  "meshsync-discovery",
@@ -678,7 +678,7 @@ dependencies = [
 
 [[package]]
 name = "meshsync-storage"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "meshsync-core",
  "rusqlite",
@@ -689,7 +689,7 @@ dependencies = [
 
 [[package]]
 name = "meshsync-sync"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "meshsync-core",
  "meshsync-storage",
@@ -698,7 +698,7 @@ dependencies = [
 
 [[package]]
 name = "meshsync-transport"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "bincode",
  "meshsync-core",
@@ -912,15 +912,13 @@ dependencies = [
 [[package]]
 name = "quinn-udp"
 version = "0.5.16"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "af66907df18639dcf4db56ca65490cabc4b27a97dbadd96f2926cca73298f016"
 dependencies = [
  "cfg_aliases",
  "libc",
  "once_cell",
  "socket2",
  "tracing",
- "windows-sys 0.61.2",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]

@@ -13,10 +13,13 @@ members = [
     "apps/meshsync-node",]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 license = "Apache-2.0"
 authors = ["MeshSync Contributors"]
 repository = "https://github.com/selimstone/meshsync"
 
 [workspace.dependencies]
+
+[patch.crates-io]
+quinn-udp = { path = "vendor/quinn-udp" }
