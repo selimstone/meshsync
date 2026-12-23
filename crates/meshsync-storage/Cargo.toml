@@ -14,7 +14,7 @@ categories = ["database", "data-structures"]
 
 [dependencies]
 meshsync-core = { version = "0.2.0", path = "../meshsync-core" }
-rusqlite = { version = "0.32", features = ["bundled"] }
+rusqlite = { version = "0.44.0", features = ["bundled"] }
 serde_json = "1"
 thiserror = "2"
 

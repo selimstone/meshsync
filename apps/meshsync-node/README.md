@@ -1,4 +1,4 @@
-﻿# meshsync-node
+# meshsync-node
 
 A foreground MeshSync node runtime with LAN discovery, authenticated QUIC
 receiving, outbound SQLite-log sync, and bounded reconnect retries.
@@ -53,3 +53,21 @@ UDP port on the trusted private network profile only.
   operation IDs. It does not yet provide atomic multi-operation transactions.
 - This is a foreground daemon process, not a Windows Service/SCM installer.
 - mDNS does not provide NAT traversal or discovery across routed subnets/VLANs.
+
+## Certificate fingerprint pinning
+
+The daemon requires one `--allow-peer-fingerprint PEER_ID=SHA256` value for every `--allow-peer` entry. The sync command requires `--expected-peer-fingerprint SHA256` for the server leaf certificate. Fingerprints are SHA-256 hashes of the DER-encoded leaf certificate (for example, obtain them with `Get-FileHash <certificate.der> -Algorithm SHA256`). The CA validates the certificate chain; the fingerprint pin binds the authenticated certificate to the configured MeshSync peer ID.
+
+Example daemon options:
+
+```powershell
+--allow-peer peer-b --allow-peer-fingerprint "peer-b=<PEER_B_CERT_SHA256>"
+```
+
+Example sync option:
+
+```powershell
+--expected-peer-id peer-a --expected-peer-fingerprint "<PEER_A_CERT_SHA256>"
+```
+
+Keep private keys secret. Certificate fingerprints are public identifiers, not private keys.

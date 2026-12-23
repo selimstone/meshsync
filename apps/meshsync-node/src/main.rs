@@ -4,7 +4,7 @@ use meshsync_storage::SqliteStorage;
 use meshsync_transport::{
     PeerId, QuicEndpoint, TlsIdentity, TransportConfig, receive_store, send_store,
 };
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::error::Error;
 use std::net::SocketAddr;
 use std::path::{Path, PathBuf};
@@ -46,6 +46,8 @@ struct DaemonArgs {
     /// Repeat for every remote peer ID permitted to transfer operations.
     #[arg(long = "allow-peer", required = true, action = ArgAction::Append)]
     allowed_peers: Vec<String>,
+    #[arg(long = "allow-peer-fingerprint", required = true, action = ArgAction::Append, value_name = "PEER_ID=SHA256")]
+    allowed_peer_fingerprints: Vec<String>,
 }
 
 #[derive(Debug, Args)]
@@ -54,6 +56,9 @@ struct SyncArgs {
     peer_id: String,
     #[arg(long)]
     expected_peer_id: String,
+    /// SHA-256 fingerprint of the expected server leaf certificate (hex, optionally colon-separated).
+    #[arg(long, value_name = "SHA256")]
+    expected_peer_fingerprint: String,
     #[arg(long)]
     address: SocketAddr,
     /// Must match a DNS SAN in the remote peer's TLS certificate.
@@ -138,17 +143,26 @@ async fn run_daemon(args: DaemonArgs) -> Result<(), Box<dyn Error>> {
         private_key,
         trusted_ca,
         allowed_peers,
+        allowed_peer_fingerprints,
     } = args;
     let local_peer = PeerId::new(peer_id.clone())?;
-    let allowed: HashSet<String> = allowed_peers.into_iter().collect();
-    if allowed.is_empty() {
+    let allowed_ids: HashSet<String> = allowed_peers.into_iter().collect();
+    if allowed_ids.is_empty() {
         return Err("at least one --allow-peer is required".into());
     }
-    if allowed.contains(&peer_id) {
+    if allowed_ids.contains(&peer_id) {
         return Err("the local peer ID must not appear in --allow-peer".into());
     }
-    for id in &allowed {
+    for id in &allowed_ids {
         PeerId::new(id.clone())?;
+    }
+    let allowed = parse_peer_fingerprints(&allowed_peer_fingerprints)?;
+    if allowed.len() != allowed_ids.len() || allowed.keys().any(|peer| !allowed_ids.contains(peer))
+    {
+        return Err(
+            "provide exactly one --allow-peer-fingerprint PEER_ID=SHA256 for every --allow-peer"
+                .into(),
+        );
     }
 
     let identity = load_identity(&certificate, &private_key, &trusted_ca)?;
@@ -197,7 +211,7 @@ async fn run_daemon(args: DaemonArgs) -> Result<(), Box<dyn Error>> {
     );
     println!(
         "Allowed peer IDs: {}",
-        allowed.iter().cloned().collect::<Vec<_>>().join(", ")
+        allowed.keys().cloned().collect::<Vec<_>>().join(", ")
     );
     println!("Press Ctrl+C to stop.");
 
@@ -235,15 +249,16 @@ async fn run_daemon(args: DaemonArgs) -> Result<(), Box<dyn Error>> {
 async fn handle_incoming(
     connection: &meshsync_transport::QuicConnection,
     local_peer: &PeerId,
-    allowed_peers: &HashSet<String>,
+    allowed_peers: &HashMap<String, String>,
     storage: &mut SqliteStorage,
 ) -> Result<(), Box<dyn Error>> {
-    connection.send_handshake(local_peer.clone()).await?;
     let remote = connection.receive_handshake().await?;
-    if !allowed_peers.contains(remote.peer_id.as_str()) {
+    let Some(expected_fingerprint) = allowed_peers.get(remote.peer_id.as_str()) else {
         connection.close("peer ID is not allow-listed");
         return Err(format!("peer '{}' is not allow-listed", remote.peer_id).into());
-    }
+    };
+    connection.verify_peer_certificate_sha256(expected_fingerprint)?;
+    connection.send_handshake(local_peer.clone()).await?;
     let report = receive_store(connection, storage).await?;
     println!(
         "[sync] peer={} processed={} stored={} duplicates={}",
@@ -288,6 +303,8 @@ async fn sync_once(local_peer: &PeerId, args: &SyncArgs) -> Result<(), Box<dyn E
     let bind_address: SocketAddr = "0.0.0.0:0".parse()?;
     let endpoint = QuicEndpoint::client(bind_address, &identity, TransportConfig::default())?;
     let connection = endpoint.connect(args.address, &args.server_name).await?;
+    let expected_fingerprint = normalize_fingerprint(&args.expected_peer_fingerprint)?;
+    connection.verify_peer_certificate_sha256(&expected_fingerprint)?;
     connection.send_handshake(local_peer.clone()).await?;
     let remote = connection.receive_handshake().await?;
     if remote.peer_id.as_str() != args.expected_peer_id.as_str() {
@@ -312,6 +329,43 @@ async fn sync_once(local_peer: &PeerId, args: &SyncArgs) -> Result<(), Box<dyn E
     Ok(())
 }
 
+fn normalize_fingerprint(value: &str) -> Result<String, Box<dyn Error>> {
+    let normalized = value.trim().replace(':', "").to_ascii_lowercase();
+    if normalized.len() != 64 || !normalized.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+        return Err(
+            "certificate fingerprint must contain exactly 64 hexadecimal characters".into(),
+        );
+    }
+    Ok(normalized)
+}
+
+fn parse_peer_fingerprints(values: &[String]) -> Result<HashMap<String, String>, Box<dyn Error>> {
+    let mut fingerprints = HashMap::new();
+    let mut unique_fingerprints = HashSet::new();
+    for value in values {
+        let (peer_id, fingerprint) = value
+            .split_once('=')
+            .ok_or("fingerprint entries must use PEER_ID=SHA256 format")?;
+        let peer_id = peer_id.trim();
+        PeerId::new(peer_id.to_owned())?;
+        let fingerprint = normalize_fingerprint(fingerprint)?;
+        if !unique_fingerprints.insert(fingerprint.clone()) {
+            return Err(
+                "the same TLS certificate fingerprint cannot be assigned to multiple peer IDs"
+                    .into(),
+            );
+        }
+        if fingerprints
+            .insert(peer_id.to_owned(), fingerprint)
+            .is_some()
+        {
+            return Err(
+                format!("duplicate certificate fingerprint mapping for peer '{peer_id}'").into(),
+            );
+        }
+    }
+    Ok(fingerprints)
+}
 fn load_identity(
     certificate: &Path,
     private_key: &Path,
@@ -325,4 +379,37 @@ fn load_identity(
         private_key,
         vec![trusted_ca],
     )?)
+}
+
+#[cfg(test)]
+mod fingerprint_tests {
+    use super::*;
+
+    #[test]
+    fn normalizes_sha256_fingerprint() {
+        let input = "AA".repeat(32);
+        assert_eq!(normalize_fingerprint(&input).unwrap(), "aa".repeat(32));
+    }
+
+    #[test]
+    fn parses_peer_fingerprint_mapping() {
+        let value = format!("peer-a={}", "ab".repeat(32));
+        let parsed = parse_peer_fingerprints(&[value]).unwrap();
+        assert_eq!(parsed.get("peer-a").unwrap(), &"ab".repeat(32));
+    }
+
+    #[test]
+    fn rejects_malformed_fingerprint() {
+        assert!(normalize_fingerprint("not-a-fingerprint").is_err());
+    }
+
+    #[test]
+    fn rejects_duplicate_certificate_fingerprints() {
+        let fingerprint = "cd".repeat(32);
+        let values = vec![
+            format!("peer-a={fingerprint}"),
+            format!("peer-b={fingerprint}"),
+        ];
+        assert!(parse_peer_fingerprints(&values).is_err());
+    }
 }
