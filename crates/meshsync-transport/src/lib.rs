@@ -16,4 +16,6 @@ pub use error::{Result, TransportError};
 pub use identity::TlsIdentity;
 pub use peer::PeerId;
 pub use protocol::{PROTOCOL_VERSION, PeerHandshake, WireMessage};
-pub use transfer::{MAX_OPERATIONS_PER_TRANSFER, TransferReport, receive_store, send_store};
+pub use transfer::{
+    MAX_OPERATIONS_PER_TRANSFER, MAX_TRANSFER_BYTES, TransferReport, receive_store, send_store,
+};

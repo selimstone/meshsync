@@ -3,6 +3,8 @@ use crate::error::{Result, TransportError};
 use crate::peer::PeerId;
 use crate::protocol::{PROTOCOL_VERSION, PeerHandshake, WireMessage};
 use quinn::Connection;
+use rustls::pki_types::CertificateDer;
+use sha2::{Digest, Sha256};
 
 pub struct QuicConnection {
     inner: Connection,
@@ -53,6 +55,12 @@ impl QuicConnection {
     }
 
     pub async fn receive_message(&self) -> Result<WireMessage> {
+        self.receive_message_with_size()
+            .await
+            .map(|(message, _)| message)
+    }
+
+    pub(crate) async fn receive_message_with_size(&self) -> Result<(WireMessage, usize)> {
         tokio::time::timeout(self.stream_timeout, async {
             let mut stream = self.inner.accept_uni().await?;
             let bytes = stream
@@ -65,7 +73,9 @@ impl QuicConnection {
                     maximum: self.max_message_size,
                 });
             }
-            codec::decode(&bytes)
+            let size = bytes.len();
+            let message = codec::decode(&bytes)?;
+            Ok::<(WireMessage, usize), TransportError>((message, size))
         })
         .await
         .map_err(|_| TransportError::Timeout("receive message"))?
@@ -84,6 +94,11 @@ impl QuicConnection {
                         handshake.protocol_version,
                     ));
                 }
+                PeerId::new(handshake.peer_id.as_str().to_owned()).map_err(|error| {
+                    TransportError::UnexpectedMessage(format!(
+                        "invalid peer ID in handshake: {error}"
+                    ))
+                })?;
                 Ok(handshake)
             }
             other => Err(TransportError::UnexpectedMessage(format!(
@@ -92,6 +107,26 @@ impl QuicConnection {
         }
     }
 
+    /// Returns the SHA-256 fingerprint of the authenticated peer's leaf TLS certificate.
+    /// The fingerprint is safe to publish; it is used as an out-of-band identity pin.
+    pub fn peer_certificate_sha256(&self) -> Result<String> {
+        let identity = self.inner.peer_identity().ok_or_else(|| {
+            TransportError::TlsVerifier("peer certificate identity is unavailable".to_owned())
+        })?;
+        let certificates = identity
+            .downcast_ref::<Vec<CertificateDer<'static>>>()
+            .ok_or_else(|| {
+                TransportError::TlsVerifier(
+                    "unexpected TLS peer identity type; expected rustls certificate chain"
+                        .to_owned(),
+                )
+            })?;
+        let leaf = certificates.first().ok_or_else(|| {
+            TransportError::TlsVerifier("peer certificate chain is empty".to_owned())
+        })?;
+        let digest = Sha256::digest(leaf.as_ref());
+        Ok(digest.iter().map(|byte| format!("{byte:02x}")).collect())
+    }
     pub fn close(&self, reason: &str) {
         self.inner
             .close(quinn::VarInt::from_u32(0), reason.as_bytes());

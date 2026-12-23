@@ -168,6 +168,30 @@ impl SqliteStorage {
         Ok(operations)
     }
 
+    /// Returns a bounded page of operations in insertion order.
+    /// Use this for network transfers instead of loading the complete log into memory.
+    pub fn list_operations_page(
+        &self,
+        offset: u64,
+        limit: usize,
+    ) -> Result<Vec<Operation>, StorageError> {
+        let offset = i64::try_from(offset).map_err(|_| StorageError::InvalidOperationCount)?;
+        let limit = i64::try_from(limit).map_err(|_| StorageError::InvalidOperationCount)?;
+        if limit <= 0 {
+            return Ok(Vec::new());
+        }
+
+        let mut statement = self
+            .connection
+            .prepare("SELECT payload FROM operations ORDER BY sequence ASC LIMIT ?1 OFFSET ?2")?;
+        let rows = statement.query_map(params![limit, offset], |row| row.get::<_, String>(0))?;
+        let mut operations = Vec::new();
+        for row in rows {
+            let payload = row?;
+            operations.push(serde_json::from_str(&payload)?);
+        }
+        Ok(operations)
+    }
     /// Returns the number of stored operations.
     pub fn operation_count(&self) -> Result<u64, StorageError> {
         let count: i64 =
@@ -274,6 +298,26 @@ mod tests {
         }
     }
 
+    #[test]
+    fn lists_operations_in_bounded_pages_without_gaps() {
+        let storage = SqliteStorage::in_memory().unwrap();
+        let device = DeviceId::new();
+        let mut clock = VectorClock::new();
+
+        let first = create_operation(device, &mut clock, "page/1", b"one");
+        let second = create_operation(device, &mut clock, "page/2", b"two");
+        let third = create_operation(device, &mut clock, "page/3", b"three");
+        storage.save_operation(&first).unwrap();
+        storage.save_operation(&second).unwrap();
+        storage.save_operation(&third).unwrap();
+
+        assert_eq!(
+            storage.list_operations_page(0, 2).unwrap(),
+            vec![first, second]
+        );
+        assert_eq!(storage.list_operations_page(2, 2).unwrap(), vec![third]);
+        assert!(storage.list_operations_page(3, 2).unwrap().is_empty());
+    }
     #[test]
     fn returns_none_for_unknown_operation() {
         let storage = SqliteStorage::in_memory().unwrap();
