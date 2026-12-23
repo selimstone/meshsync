@@ -13,5 +13,6 @@ keywords = ["replication", "anti-entropy", "synchronization", "distributed"]
 categories = ["network-programming", "development-tools"]
 
 [dependencies]
-meshsync-core = { version = "0.1.0", path = "../meshsync-core" }
+meshsync-core = { version = "0.2.0", path = "../meshsync-core" }
+meshsync-storage = { version = "0.2.0", path = "../meshsync-storage" }
 thiserror = "2"

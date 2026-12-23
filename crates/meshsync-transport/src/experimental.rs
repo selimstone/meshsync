@@ -1,6 +1,4 @@
-﻿/// MeshSync transport crate status.
-///
-/// Network transport (including QUIC) and peer connections are planned
-/// but are not implemented by this placeholder.
-pub const STATUS: &str = "EXPERIMENTAL - no network transport";
+﻿/// MeshSync transport features not implemented in the current QUIC transport release.
+/// LAN peer discovery and NAT traversal remain experimental.
+pub const STATUS: &str = "EXPERIMENTAL - LAN discovery and NAT traversal are not implemented";
 pub const IMPLEMENTED: bool = false;
