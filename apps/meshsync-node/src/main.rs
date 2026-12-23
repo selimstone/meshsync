@@ -257,15 +257,7 @@ async fn handle_incoming(
         connection.close("peer ID is not allow-listed");
         return Err(format!("peer '{}' is not allow-listed", remote.peer_id).into());
     };
-    let actual_fingerprint = connection.peer_certificate_sha256()?;
-    if actual_fingerprint != *expected_fingerprint {
-        connection.close("peer certificate fingerprint mismatch");
-        return Err(format!(
-            "TLS certificate fingerprint does not match peer '{}'",
-            remote.peer_id
-        )
-        .into());
-    }
+    connection.verify_peer_certificate_sha256(expected_fingerprint)?;
     connection.send_handshake(local_peer.clone()).await?;
     let report = receive_store(connection, storage).await?;
     println!(
@@ -312,13 +304,7 @@ async fn sync_once(local_peer: &PeerId, args: &SyncArgs) -> Result<(), Box<dyn E
     let endpoint = QuicEndpoint::client(bind_address, &identity, TransportConfig::default())?;
     let connection = endpoint.connect(args.address, &args.server_name).await?;
     let expected_fingerprint = normalize_fingerprint(&args.expected_peer_fingerprint)?;
-    let actual_fingerprint = connection.peer_certificate_sha256()?;
-    if actual_fingerprint != expected_fingerprint {
-        connection.close("server certificate fingerprint mismatch");
-        return Err(
-            "server TLS certificate fingerprint does not match --expected-peer-fingerprint".into(),
-        );
-    }
+    connection.verify_peer_certificate_sha256(&expected_fingerprint)?;
     connection.send_handshake(local_peer.clone()).await?;
     let remote = connection.receive_handshake().await?;
     if remote.peer_id.as_str() != args.expected_peer_id.as_str() {

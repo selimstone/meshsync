@@ -3,8 +3,14 @@ use rcgen::{
     BasicConstraints, CertificateParams, ExtendedKeyUsagePurpose, IsCa, Issuer, KeyPair,
     KeyUsagePurpose,
 };
+use sha2::{Digest, Sha256};
 
 pub fn test_identities() -> (TlsIdentity, TlsIdentity) {
+    let (server, client, _, _) = test_identities_with_fingerprints();
+    (server, client)
+}
+
+pub fn test_identities_with_fingerprints() -> (TlsIdentity, TlsIdentity, String, String) {
     let mut ca_params = CertificateParams::new(Vec::default()).expect("CA parameters");
     ca_params.is_ca = IsCa::Ca(BasicConstraints::Unconstrained);
     ca_params.key_usages = vec![
@@ -30,13 +36,27 @@ pub fn test_identities() -> (TlsIdentity, TlsIdentity) {
         (certificate.der().to_vec(), key.serialize_der())
     }
 
+    fn fingerprint(certificate_der: &[u8]) -> String {
+        Sha256::digest(certificate_der)
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect()
+    }
+
     let (server_cert, server_key) = leaf(&issuer);
     let (client_cert, client_key) = leaf(&issuer);
+    let server_fingerprint = fingerprint(&server_cert);
+    let client_fingerprint = fingerprint(&client_cert);
 
     let server_identity = TlsIdentity::from_der(vec![server_cert], server_key, roots.clone())
         .expect("server TLS identity");
     let client_identity =
         TlsIdentity::from_der(vec![client_cert], client_key, roots).expect("client TLS identity");
 
-    (server_identity, client_identity)
+    (
+        server_identity,
+        client_identity,
+        server_fingerprint,
+        client_fingerprint,
+    )
 }

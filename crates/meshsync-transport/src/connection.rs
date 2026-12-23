@@ -127,6 +127,28 @@ impl QuicConnection {
         let digest = Sha256::digest(leaf.as_ref());
         Ok(digest.iter().map(|byte| format!("{byte:02x}")).collect())
     }
+    /// Verifies the authenticated peer's leaf certificate against an out-of-band SHA-256 pin.
+    /// The connection is closed immediately when the supplied pin is malformed or mismatched.
+    pub fn verify_peer_certificate_sha256(&self, expected: &str) -> Result<()> {
+        let expected = expected.trim().replace(':', "").to_ascii_lowercase();
+        if expected.len() != 64 || !expected.bytes().all(|byte| byte.is_ascii_hexdigit()) {
+            self.close("invalid certificate fingerprint pin");
+            return Err(TransportError::TlsVerifier(
+                "expected certificate fingerprint must contain 64 hexadecimal characters"
+                    .to_owned(),
+            ));
+        }
+
+        let actual = self.peer_certificate_sha256()?;
+        if actual != expected {
+            self.close("peer certificate fingerprint mismatch");
+            return Err(TransportError::TlsVerifier(
+                "peer certificate fingerprint mismatch".to_owned(),
+            ));
+        }
+
+        Ok(())
+    }
     pub fn close(&self, reason: &str) {
         self.inner
             .close(quinn::VarInt::from_u32(0), reason.as_bytes());
