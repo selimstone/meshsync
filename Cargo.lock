@@ -675,7 +675,7 @@ version = "0.2.0"
 
 [[package]]
 name = "meshsync-core"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "serde",
  "thiserror",
@@ -714,7 +714,7 @@ dependencies = [
 
 [[package]]
 name = "meshsync-storage"
-version = "0.2.1"
+version = "0.2.2"
 dependencies = [
  "meshsync-core",
  "rusqlite",
@@ -725,7 +725,7 @@ dependencies = [
 
 [[package]]
 name = "meshsync-sync"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "meshsync-core",
  "meshsync-storage",
