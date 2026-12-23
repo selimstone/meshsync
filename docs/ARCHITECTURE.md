@@ -1,47 +1,56 @@
-# MeshSync Architecture
+﻿# MeshSync Architecture
 
-## Overview
+## Design
 
-MeshSync is organized as a set of Rust workspace crates and a node runtime. Its v0.2.0 design combines operation identity, causal metadata, persistent storage, LAN discovery, and authenticated QUIC transport.
+MeshSync is organized as a Rust workspace with separate responsibilities for core data types, local persistence, synchronization, discovery, transport and the node runtime.
 
-## Workspace layers
+## Components
 
-- `meshsync-core`: device identities, operation IDs, operation records, vector clocks, and replica state.
-- `meshsync-crdt`: experimental CRDT-related structures.
-- `meshsync-storage`: SQLite-backed operation-log persistence.
-- `meshsync-sync`: anti-entropy, operation comparison, and synchronization primitives.
-- `meshsync-discovery`: mDNS/DNS-SD peer advertisement and browsing.
-- `meshsync-transport`: QUIC transport, TLS configuration, peer identity checks, and operation transfer.
-- `meshsync-node`: foreground node runtime exposing `discover`, `daemon`, and `sync`.
+### Core
 
-## Network flow
+Defines shared identity, operation, vector-clock, operation-log and replica primitives.
 
-1. A node starts its daemon with its peer ID, bind address, database, certificate, private key, trusted CA, and allowed peer IDs.
-2. The daemon advertises its LAN address through mDNS/DNS-SD.
-3. A second node discovers the advertised peer.
-4. The connecting node establishes a QUIC connection with TLS certificate validation.
-5. The client checks its expected server peer ID after the handshake.
-6. The receiving node enforces its peer-ID allow-list.
-7. The sync process transfers operation-log data and stores accepted operations in SQLite.
+### Storage
 
-Discovery records are untrusted hints. They are not proof of identity and do not replace TLS validation or peer authorization.
+Provides SQLite-backed persistence for operation data.
 
-## Identity and certificates
+### Sync
 
-The current node runtime consumes DER-encoded certificates, a PKCS#8 DER private key, and a trusted CA certificate.
+Contains in-process synchronization and anti-entropy logic, including causal metadata handling.
 
-The connecting side supplies a server name that must match the server certificate's DNS SAN. Private keys must remain local and must never be committed to the repository.
+### Discovery
 
-## Reliability
+Provides local-network peer discovery. Discovery metadata is a locator, not proof of identity.
 
-Outbound sync uses bounded exponential retry. Duplicate operation IDs are handled idempotently by the synchronization/storage path.
+### Transport
 
-## Known limitations
+Provides authenticated QUIC communication. TLS certificate validation and explicit peer checks establish the connection trust boundary.
 
-- Physical-device end-to-end QUIC synchronization is not yet verified.
-- Atomic multi-operation transactions and crash recovery need further validation.
-- Resource quotas and rate limits are not yet complete.
-- Malicious-peer, fuzz, reconnect, and network-interruption testing remain outstanding.
-- mDNS does not provide NAT traversal or discovery across routed subnets/VLANs.
-- The node runtime is a foreground process, not a Windows Service installer.
-- The implementation is experimental and is not production-ready.
+### Node
+
+Combines discovery, storage, synchronization and transport into the executable commands used to run and synchronize nodes.
+
+### CRDT
+
+Reserved for future CRDT implementations. It is currently a placeholder and must not be represented as a completed CRDT engine.
+
+## Data flow
+
+1. A node stores operations in its local SQLite database.
+2. A peer locates another node through the configured LAN discovery mechanism or a known address.
+3. The initiating node establishes an authenticated QUIC connection.
+4. Certificate trust, server-name validation and peer identity configuration are applied.
+5. The nodes exchange operation-log data using the synchronization protocol.
+6. The receiving storage path handles operation identifiers and duplicate operations.
+
+## Trust boundaries
+
+- Discovery data is untrusted.
+- Network connections must be authenticated.
+- Peer IDs and certificate fingerprints must be configured consistently.
+- Private keys must remain protected.
+- Database files contain application data and must be access-controlled.
+
+## Non-goals
+
+The current project does not claim to provide Internet-wide discovery, NAT traversal, consensus, arbitrary application-level conflict resolution or distributed atomic transactions.

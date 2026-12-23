@@ -1,52 +1,42 @@
-# MeshSync v0.2.0 — Release Scope
-
-## Release intent
-
-MeshSync v0.2.0 is an experimental Rust implementation of offline-first, peer-to-peer operation replication over a local network.
-
-It establishes the first integrated node, discovery, storage, and authenticated transport foundation. It is not a production-ready distributed synchronization system.
+﻿# MeshSync Release Scope
 
 ## Included
 
-- Device and operation identities.
-- Vector clocks, causal metadata, operation logs, and replica state.
-- SQLite-backed operation storage.
-- mDNS/DNS-SD LAN discovery.
-- Authenticated QUIC transport with TLS certificate validation.
-- Expected remote peer-ID validation.
-- Server-side peer allow-list.
-- `meshsync-node discover`, `daemon`, and `sync` commands.
-- Bounded outbound retry.
-- Duplicate operation-ID handling.
+- Rust workspace and shared core types.
+- Device and operation identity.
+- Vector-clock and causal metadata primitives.
+- SQLite-backed operation persistence.
+- Operation-log synchronization primitives.
+- Local-network peer discovery.
+- Authenticated QUIC node communication.
+- Peer allow-list and certificate fingerprint verification.
+- Bounded transfer and retry protections.
+- Node executable commands for discovery, daemon operation and synchronization.
 
-## Published crates
+## Validation completed
 
-- `meshsync-core` 0.2.0
-- `meshsync-storage` 0.2.0
-- `meshsync-sync` 0.2.0
+The project validation record includes:
 
-## Validation performed
+- Windows 7 executable compatibility check.
+- Windows 11 executable compatibility check.
+- Physical-device LAN connectivity checks.
+- Authenticated QUIC connection validation.
+- SQLite operation transfer validation.
+- Repeat synchronization and duplicate-operation handling checks.
+- Security review.
+- GitHub Actions build, quality and security workflow.
 
-- Workspace formatting check passed.
-- Workspace tests passed.
-- Clippy passed with warnings denied.
-- All three published crates passed package verification.
-- Windows 11 and Windows 7-targeted node binaries were built.
-- Physical LAN UDP communication was verified between Windows 7 and Windows 11.
+## Not included / not guaranteed
 
-## Known limitations
+- Internet-wide peer discovery.
+- NAT traversal or relay infrastructure.
+- Distributed consensus.
+- Arbitrary application-level conflict resolution.
+- Distributed atomic multi-operation transactions.
+- Production-grade service management.
+- Exhaustive adversarial security assurance.
+- A completed CRDT implementation.
 
-- End-to-end QUIC synchronization between the two physical devices remains unverified.
-- Final Windows 7-targeted binary runtime compatibility has not been fully revalidated.
-- Certificate provisioning and peer identity binding need further validation.
-- Atomic multi-operation persistence and crash recovery need additional work.
-- Resource quotas, rate limits, fuzzing, and malicious-peer testing remain incomplete.
-- Reconnect and peer-expiry behavior need real network interruption tests.
+## Release posture
 
-## Release references
-
-- Git tag: `v0.2.0`
-- GitHub Release: https://github.com/selimstone/meshsync/releases/tag/v0.2.0
-- Source branch: `main`
-
-This release must not be represented as production-ready until the outstanding acceptance criteria are completed.
+MeshSync remains experimental. Successful project tests are evidence for the tested configurations only; they are not a blanket production-readiness guarantee.
