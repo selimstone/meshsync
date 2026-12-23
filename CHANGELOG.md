@@ -1,42 +1,44 @@
 # Changelog
 
-All notable changes to MeshSync are documented in this file.
+All notable MeshSync changes are documented here.
 
-## [Unreleased]
+## 0.2.x Release Line — 2026-12-23
 
-### Planned
-- Further hardening of network synchronization.
-- Additional cross-platform compatibility testing.
-- Improvements to release automation and documentation.
+### Published Crate Versions
 
-## [0.2.0] - 2026-12-23
+| Crate | Version |
+|---|---|
+| `meshsync-core` | `0.2.1` |
+| `meshsync-storage` | `0.2.2` |
+| `meshsync-sync` | `0.2.1` |
 
 ### Added
+
 - SQLite-backed operation persistence.
-- Operation-log synchronization between MeshSync nodes.
-- LAN peer discovery through mDNS.
-- Authenticated peer communication over QUIC.
-- Peer identity allow-list support.
-- TLS certificate fingerprint verification.
-- Bounded operation-log pagination and transfer-size limits.
-- Retry handling for interrupted synchronization attempts.
-- A command-line node runtime with `discover`, `daemon`, and `sync` commands.
+- Operation-log synchronization between peers.
+- LAN peer discovery.
+- Authenticated QUIC communication.
+- Peer identity allow-listing and certificate fingerprint verification.
+- Bounded operation-log transfers and transfer-size protections.
+- Retry handling for interrupted synchronization.
+- Duplicate-operation handling during repeated synchronization.
+- Windows compatibility validation.
+- Physical-device end-to-end connection testing.
 
-### Security
-- Added certificate validation and explicit peer trust checks.
-- Improved handling of repeated synchronization and duplicate operations.
-- Added transfer bounds to reduce resource-exhaustion risks.
-- Reviewed dependency security advisories.
+### Improved
 
-### Testing and Compatibility
-- Verified physical-device QUIC connectivity.
-- Verified SQLite operation transfer between nodes.
-- Tested repeated synchronization and duplicate-operation handling.
-- Checked executable compatibility on Windows 7 and Windows 11.
-- Added CI validation for formatting, tests, linting, and build checks.
+- Synchronization reliability and transfer handling.
+- Security checks for peer authentication.
+- Dependency and workspace validation.
+- Documentation and release acceptance records.
 
 ### Known Limitations
-- MeshSync is experimental and has not undergone an independent security audit.
-- LAN discovery is intended for local-network peer discovery; it does not provide general Internet discovery or NAT traversal.
-- Distributed consensus and atomic transactions are not provided.
+
+- MeshSync is experimental software and is not independently security-audited.
+- LAN discovery does not provide Internet-wide discovery or NAT traversal.
+- Distributed consensus and atomic transactions are not implemented.
 - The CRDT package remains a placeholder.
+
+### Release Notes
+
+The published 0.2.x crates represent the current development line. Individual crates use independent patch versions; check each crate's page on crates.io for its exact release.
