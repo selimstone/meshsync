@@ -1,35 +1,37 @@
-﻿# meshsync-node
+# meshsync-node
 
 MeshSync node runtime and command-line application.
 
-The executable supports peer discovery, daemon operation and synchronization with another node.
+The executable supports peer discovery, daemon operation, and synchronization with another node.
 
 ## Build
 
-\\\powershell
+```powershell
 cargo build --release -p meshsync-node
-\\\
+```
 
 ## Commands
 
-\\\powershell
-meshsync-node.exe --help
-meshsync-node.exe discover --help
-meshsync-node.exe daemon --help
-meshsync-node.exe sync --help
-\\\
+```powershell
+.\target\release\meshsync-node.exe --help
+.\target\release\meshsync-node.exe discover --help
+.\target\release\meshsync-node.exe daemon --help
+.\target\release\meshsync-node.exe sync --help
+```
 
 ## Certificates
 
-The runtime uses DER certificate files, a PKCS#8 DER private key and a trusted CA certificate. Protect private keys and never commit them.
+The runtime uses DER certificate files, a PKCS#8 DER private key, and a trusted CA certificate.
+
+Protect private keys and never commit them.
 
 The server certificate must be valid for the server name used by the connecting client. Configure the peer allow-list and certificate fingerprint pinning on the accepting node. Configure the expected peer identity and server fingerprint on the initiating node.
 
-Generate the fingerprint from the DER leaf certificate:
+Generate the SHA-256 fingerprint from the DER leaf certificate:
 
-\\\powershell
+```powershell
 Get-FileHash .\certs\node-cert.der -Algorithm SHA256
-\\\
+```
 
 ## Network
 
@@ -39,10 +41,10 @@ mDNS discovery is intended for the local network. Discovery results are not auth
 
 ## Operational limits
 
-- No NAT traversal.
+- No automatic NAT traversal.
 - No automatic relay across isolated networks.
 - No Windows Service integration is claimed.
 - No distributed transaction guarantee is claimed.
-- Keep a backup of SQLite databases during testing.
+- Keep backups of SQLite databases during testing.
 
-See [the full user guide](../../docs/USER_GUIDE.md) for setup, network checks and troubleshooting.
+See [the full user guide](../../docs/USER_GUIDE.md) for setup, network checks, and troubleshooting.

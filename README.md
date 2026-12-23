@@ -1,116 +1,133 @@
-﻿# MeshSync
+# MeshSync
 
-**Offline-first, peer-to-peer data synchronization over local networks.**
+MeshSync is an experimental Rust-based, offline-first peer-to-peer data replication system designed for local networks.
 
-MeshSync is a Rust workspace for exchanging operation-log data between trusted nodes on a local network. It combines device identity, causal metadata, SQLite-backed persistence, LAN peer discovery and authenticated QUIC transport.
+The 0.2.x release line includes SQLite-backed operation persistence, LAN peer discovery, authenticated QUIC communication, and operation-log synchronization.
 
-> **Project status:** Experimental software. The project has been exercised across physical Windows devices, including Windows 7 and Windows 11 compatibility checks. It is not presented as a production-hardened distributed database.
+> **Status: Experimental.** MeshSync has undergone functional and security-focused testing, but it is not independently security-audited or production-certified.
 
-## What it provides
+## Features
 
-- Device and operation identity primitives.
-- Vector-clock and causal metadata.
-- Operation-log and replica abstractions.
-- SQLite-backed operation persistence.
+- Device and operation identities.
+- Vector clocks and causal metadata.
+- Operation logs and replica state.
+- SQLite-backed persistent operation storage.
 - LAN peer discovery using mDNS/DNS-SD.
-- Authenticated QUIC transport with TLS.
-- Peer identity allow-lists and certificate fingerprint pinning.
-- Bounded synchronization transfers and retry behavior.
-- Duplicate operation handling for repeat synchronization.
-- A node executable for discovery, daemon operation and synchronization.
+- Authenticated QUIC transport with TLS certificate validation.
+- Explicit peer identity allow-lists.
+- SHA-256 certificate fingerprint verification.
+- Bounded operation-log pagination and transfer-size limits.
+- Retry handling for interrupted synchronization.
+- Duplicate operation handling during repeated synchronization.
+
+## Published Rust crates
+
+| Crate | Published version | Description |
+|---|---:|---|
+| `meshsync-core` | `0.2.1` | Identity, operations, vector clocks, and replica state |
+| `meshsync-storage` | `0.2.2` | SQLite-backed persistence |
+| `meshsync-sync` | `0.2.1` | Operation synchronization primitives |
+
+Install the published libraries:
+
+```bash
+cargo add meshsync-core
+cargo add meshsync-storage
+cargo add meshsync-sync
+```
 
 ## Workspace
 
-| Package | Purpose |
+| Component | Responsibility |
 |---|---|
-| meshsync-core | Identity, operations, vector clocks, logs and replica primitives |
-| meshsync-crdt | Reserved CRDT package; currently a placeholder |
-| meshsync-storage | SQLite persistence and operation-log storage |
-| meshsync-sync | Anti-entropy and synchronization primitives |
-| meshsync-discovery | Local-network peer discovery |
-| meshsync-transport | Authenticated QUIC transport |
-| meshsync-node | Node runtime and command-line interface |
-| meshsync-cli | CLI application package |
+| `meshsync-core` | Identity, operations, vector clocks, replica state |
+| `meshsync-crdt` | Experimental CRDT workspace component |
+| `meshsync-storage` | SQLite persistence |
+| `meshsync-sync` | Operation synchronization |
+| `meshsync-discovery` | mDNS/DNS-SD peer discovery |
+| `meshsync-transport` | Authenticated QUIC transport |
+| `meshsync-node` | Node runtime and CLI |
 
-Only packages whose manifests permit publication are intended for crates.io. Check each crate manifest before publishing.
+## Build from source
 
-## Requirements
+Requires a Rust toolchain.
 
-- Rust toolchain compatible with the workspace.
-- Cargo.
-- Windows, Linux or another supported Rust platform for development.
-- For two-node network tests: two reachable devices on the same LAN and appropriately configured certificates.
-
-## Build and test
-
-\\\powershell
+```bash
 cargo fmt --all -- --check
 cargo check --workspace
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
 cargo build --release -p meshsync-node
-\\\
+```
 
 ## Node usage
 
-The node executable provides three primary commands:
+The node runtime provides three commands:
 
-- \discover\: discover MeshSync peers on the local network.
-- \daemon\: advertise a node and accept authenticated QUIC connections.
-- \sync\: connect to a peer and transfer operation-log data.
+- `discover` — find MeshSync peers on the local network.
+- `daemon` — advertise a node and accept authenticated QUIC transfers.
+- `sync` — connect to an expected peer and synchronize operation logs.
 
-Start with the complete [User Guide](docs/USER_GUIDE.md) and the executable's built-in help:
+Build the node and inspect its available commands:
 
-\\\powershell
-cargo run -p meshsync-node -- --help
-cargo run -p meshsync-node -- discover --help
-cargo run -p meshsync-node -- daemon --help
-cargo run -p meshsync-node -- sync --help
-\\\
+```powershell
+cargo build --release -p meshsync-node
+.\target\release\meshsync-node.exe --help
+.\target\release\meshsync-node.exe discover --help
+.\target\release\meshsync-node.exe daemon --help
+.\target\release\meshsync-node.exe sync --help
+```
 
-Detailed command examples and the exact options supported by the current executable are documented in the user guide.
+See [the node runtime guide](docs/USER_GUIDE.md) for setup and configuration details.
 
-## Security model
+## Security
 
-MeshSync uses TLS-authenticated QUIC connections and explicit peer trust configuration. Certificate-chain validation and peer identity checks serve different purposes: a trusted certificate authority establishes certificate trust, while peer allow-lists and fingerprint pins bind the expected remote identity.
+MeshSync includes:
 
-- Treat LAN discovery data as untrusted.
-- Configure the expected peer identity and certificate fingerprint.
-- Protect private keys and certificate material.
-- Do not commit private keys, production certificates, databases or secrets.
-- Restrict network access to trusted devices and required ports.
-- Review the limitations in [Release Scope](docs/RELEASE_SCOPE.md).
+- TLS-authenticated QUIC communication.
+- Certificate-chain and server-name validation.
+- Explicit peer identity allow-lists.
+- SHA-256 certificate fingerprint pinning.
+- Bounded operation-log transfers.
+- Duplicate-operation handling.
 
-## Validation record
+Discovery metadata is not authentication. Operators must protect private keys, verify peer identities, configure trusted certificates, and restrict network access to trusted peers.
 
-The project validation work has included:
+Never commit private keys, production certificates, database files, or secrets.
 
-- Windows 7 and Windows 11 executable compatibility checks.
-- Physical-device LAN communication checks.
-- Authenticated QUIC connection testing between devices.
-- SQLite operation-log transfer testing.
-- Repeat synchronization and duplicate-operation handling checks.
-- Security review and CI workflow validation.
+See [SECURITY.md](SECURITY.md).
 
-These checks are project validation evidence, not a guarantee of production suitability or exhaustive security.
+## Validation
+
+The 0.2.x release line has undergone:
+
+- Physical-device QUIC connection testing.
+- Windows 7 and Windows 11 compatibility checks.
+- SQLite operation transfer testing.
+- Repeated synchronization and duplicate-operation verification.
+- Security-focused review.
+- Workspace formatting, tests, and Clippy validation.
+- CI validation across supported build environments.
+
+These tests do not constitute an independent security audit or production certification.
+
+## Known limitations
+
+- No Internet-wide peer discovery or automatic NAT traversal.
+- No distributed consensus or atomic multi-node transactions.
+- The CRDT workspace component remains experimental.
+- No guarantee of production suitability for sensitive or mission-critical workloads.
+- The dependency audit has reported an unmaintained `bincode` 1.3.x dependency warning.
 
 ## Documentation
 
 - [User Guide](docs/USER_GUIDE.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Release Scope](docs/RELEASE_SCOPE.md)
-- [Release Checklist](docs/RELEASE_CHECKLIST.md)
-- [Acceptance Notes](docs/V0.2.0_ACCEPTANCE.md)
-- [Node Runtime Guide](apps/meshsync-node/README.md)
-
-## Published Rust crates
-
-- [meshsync-core](https://crates.io/crates/meshsync-core)
-- [meshsync-storage](https://crates.io/crates/meshsync-storage)
-- [meshsync-sync](https://crates.io/crates/meshsync-sync)
-
-API documentation is generated by [docs.rs](https://docs.rs/) from published crate releases. Updating this repository does not directly modify an already-published docs.rs version.
+- [v0.2.0 Acceptance Record](docs/V0.2.0_ACCEPTANCE.md)
+- [Changelog](CHANGELOG.md)
+- [Security Policy](SECURITY.md)
 
 ## License
 
-See [LICENSE](LICENSE).
+Apache-2.0. See [LICENSE](LICENSE).
