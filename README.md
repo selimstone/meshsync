@@ -130,3 +130,9 @@ The local developer machine still lacks `link.exe`; Windows compilation and test
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE).
+
+---
+
+## Support
+
+If you find this project useful, consider [supporting my open-source work on GitHub Sponsors](https://github.com/sponsors/selimstone). Your support helps me maintain existing projects, fix bugs, and develop new tools. 💙
