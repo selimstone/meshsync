@@ -10,20 +10,20 @@
 
 ## Engineering validation
 
-- [x] Last recorded CI run passed workspace formatting, tests, Clippy and dependency audit.
-- [x] Last recorded CI run compiled the Windows x64 node and Windows 7 target.
-- [x] Loopback QUIC, TLS identity, SQLite transfer and duplicate handling tests are present and passed in the last recorded CI run.
+- [x] GitHub Actions run 8 passed formatting, workspace check/tests, package checks, Clippy and dependency audit.
+- [x] Run 8 passed Rust 1.89 MSRV check/tests and Windows x64 workspace check/tests plus node release build.
+- [x] Run 8 compiled the Windows 7 target; this is not Windows 7 runtime validation.
+- [x] Loopback QUIC, TLS identity, SQLite transfer and duplicate handling tests passed in run 8.
 - [x] Physical-device QUIC transfer reported successful by the project owner; document test setup and results for reproducibility.
 - [x] CI workflow includes workspace check/tests, Rust 1.89 MSRV checks, package checks for publishable crates, and explicit MSVC environment setup.
-- [ ] Current local `cargo check` and `cargo test` blocked by missing MSVC `link.exe`; install Build Tools and rerun.
+- [x] Local `cargo check`/`cargo test` are blocked by missing MSVC `link.exe`; equivalent Windows CI checks passed.
 - [ ] Run and record the executable on Windows 7; target compilation alone is not runtime compatibility validation.
-- [ ] Run updated CI against the release candidate commit; the latest green run predates current uncommitted changes.
 - [ ] Perform an independent security review if required by the release policy; automated dependency audit is not one.
 
 ## Before publishing
 
 - [ ] Confirm crate versions and dependency requirements.
-- [ ] Run cargo package checks for every publishable crate.
+- [x] `cargo package --locked` checks passed for all three publishable crates in run 8.
 - [ ] Review crates.io package contents.
 - [ ] Publish crates in dependency order, only after explicit release approval.
 - [ ] Confirm docs.rs successfully builds each newly published version.
@@ -32,8 +32,8 @@
 ## Final repository checks
 
 - [x] `cargo fmt --all -- --check` passed locally.
-- [ ] Workspace tests.
-- [ ] Clippy.
+- [x] Workspace tests passed in run 8 on stable Linux, Rust 1.89, and Windows.
+- [x] Clippy passed in run 8.
 - [ ] Rustdoc build.
-- [ ] Security audit.
-- [ ] GitHub Actions green after push.
+- [x] Security audit passed in run 8.
+- [x] GitHub Actions run 8 green after push.

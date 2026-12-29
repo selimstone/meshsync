@@ -15,11 +15,12 @@
 
 ## Validation completed
 
-The last recorded successful CI run validated:
+GitHub Actions [run 8](https://github.com/selimstone/meshsync/actions/runs/52511505695) passed on the release-preparation commit and validated:
 
-- Workspace formatting, tests, Clippy and dependency audit on Ubuntu.
-- Windows x64 release compilation.
-- Compilation for the Windows 7 target using nightly Rust.
+- Workspace formatting, check, tests, published crate package checks, Clippy and dependency audit on Ubuntu.
+- Workspace check/tests on Rust 1.89.
+- Windows x64 workspace check/tests and release compilation.
+- Windows 7 target compilation using nightly Rust (compile-only).
 - QUIC/TLS identity and SQLite transfer tests using loopback.
 
 See the [acceptance record](V0.2.0_ACCEPTANCE.md) for the CI run and limitations. Physical-device LAN connectivity and Windows 7 runtime behavior are not established by these checks.
