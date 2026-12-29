@@ -6,6 +6,13 @@ The 0.2.x release line includes SQLite-backed operation persistence, LAN peer di
 
 > **Status: Experimental.** MeshSync has undergone functional and security-focused testing, but it is not independently security-audited or production-certified.
 
+
+<p align="center">
+  <a href="https://github.com/sponsors/selimstone">
+    <img src="https://img.shields.io/badge/Sponsor-Selim%20on%20GitHub-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor on GitHub" />
+  </a>
+</p>
+
 ## Features
 
 - Device and operation identities.
@@ -130,9 +137,3 @@ The local developer machine still lacks `link.exe`; Windows compilation and test
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE).
-
----
-
-## Support
-
-If you find this project useful, consider [supporting my open-source work on GitHub Sponsors](https://github.com/sponsors/selimstone). Your support helps me maintain existing projects, fix bugs, and develop new tools. 💙
