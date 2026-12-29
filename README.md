@@ -50,7 +50,7 @@ cargo add meshsync-sync
 
 ## Build from source
 
-Requires a Rust toolchain.
+Requires Rust 1.89 or newer (edition 2024; the locked dependency set includes crates with this MSRV), a C compiler, and CMake for native dependencies. On Windows, install Visual Studio C++ Build Tools with the MSVC linker and Windows SDK; VS Code alone is not sufficient.
 
 ```bash
 cargo fmt --all -- --check
@@ -99,17 +99,15 @@ See [SECURITY.md](SECURITY.md).
 
 ## Validation
 
-The 0.2.x release line has undergone:
+The latest recorded GitHub Actions run on the current upstream `main` commit passed:
 
-- Physical-device QUIC connection testing.
-- Windows 7 and Windows 11 compatibility checks.
-- SQLite operation transfer testing.
-- Repeated synchronization and duplicate-operation verification.
-- Security-focused review.
-- Workspace formatting, tests, and Clippy validation.
-- CI validation across supported build environments.
+- Workspace formatting, tests, Clippy, and `cargo audit`.
+- Windows x64 release compilation.
+- Windows 7 target compilation using the custom `x86_64-win7-windows-msvc` target.
 
-These tests do not constitute an independent security audit or production certification.
+The QUIC and SQLite transfer integration tests in this repository use loopback addresses. Physical-device QUIC testing has been reported successful by the project owner, but its environment and results are not recorded in this repository and it is not an automated CI test. A Windows 7 runtime test has not been verified; the Windows 7 build demonstrates compilation only. See the [acceptance record](docs/V0.2.0_ACCEPTANCE.md) for the evidence and remaining release gates.
+
+The CI workflow now also defines an MSRV 1.89 check/test job, Windows workspace checks/tests, and package verification for the three publishable crates. These newly added checks have not yet run against the current uncommitted changes.
 
 ## Known limitations
 

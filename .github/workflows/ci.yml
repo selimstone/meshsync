@@ -19,7 +19,7 @@ env:
 
 jobs:
   quality:
-    name: Format, tests, Clippy and security audit
+    name: Format, check, tests, package, Clippy and security audit
     runs-on: ubuntu-latest
 
     steps:
@@ -37,8 +37,18 @@ jobs:
       - name: Check formatting
         run: cargo fmt --all -- --check
 
+      - name: Check workspace
+        run: cargo check --workspace --all-targets --locked
+
       - name: Run workspace tests
-        run: cargo test --workspace
+        run: cargo test --workspace --locked
+
+      - name: Verify published crate packages
+        shell: bash
+        run: |
+          cargo package --locked -p meshsync-core
+          cargo package --locked -p meshsync-storage
+          cargo package --locked -p meshsync-sync
 
       - name: Run Clippy
         run: cargo clippy --workspace --all-targets -- -D warnings
@@ -51,13 +61,38 @@ jobs:
       - name: Security audit
         run: cargo audit
 
+  msrv:
+    name: Minimum supported Rust 1.89
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust 1.89
+        uses: dtolnay/rust-toolchain@1.89.0
+
+      - name: Cache Rust dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Check workspace on MSRV
+        run: cargo check --workspace --all-targets --locked
+
+      - name: Run workspace tests on MSRV
+        run: cargo test --workspace --locked
+
   windows-build:
-    name: Windows x64 stable build
+    name: Windows x64 stable check, tests and build
     runs-on: windows-latest
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Configure MSVC x64 build environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
 
       - name: Install stable Rust
         uses: dtolnay/rust-toolchain@stable
@@ -65,16 +100,27 @@ jobs:
       - name: Cache Rust dependencies
         uses: Swatinem/rust-cache@v2
 
+      - name: Check Windows workspace
+        run: cargo check --workspace --all-targets --locked
+
+      - name: Run Windows workspace tests
+        run: cargo test --workspace --locked
+
       - name: Build Windows x64 node
-        run: cargo build --release -p meshsync-node
+        run: cargo build --locked --release -p meshsync-node
 
   windows-7-build:
-    name: Windows 7 x64 compatibility build
+    name: Windows 7 x64 target compile (not runtime test)
     runs-on: windows-latest
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Configure MSVC x64 build environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
 
       - name: Install nightly Rust and rust-src
         uses: dtolnay/rust-toolchain@nightly
@@ -88,4 +134,4 @@ jobs:
         shell: pwsh
         run: |
           $env:RUSTFLAGS = "-C target-feature=+crt-static"
-          cargo +nightly build -Z build-std=std,panic_abort --target x86_64-win7-windows-msvc --release -p meshsync-node
+          cargo +nightly build --locked -Z build-std=std,panic_abort --target x86_64-win7-windows-msvc --release -p meshsync-node

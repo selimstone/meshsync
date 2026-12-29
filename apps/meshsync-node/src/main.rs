@@ -186,6 +186,7 @@ async fn run_daemon(args: DaemonArgs) -> Result<(), Box<dyn Error>> {
         actual_address.port(),
     )?;
 
+    let mut storage = SqliteStorage::open(&database)?;
     let running = Arc::new(AtomicBool::new(true));
     let discovery_running = Arc::clone(&running);
     let discovery_thread = std::thread::spawn(move || {
@@ -200,7 +201,6 @@ async fn run_daemon(args: DaemonArgs) -> Result<(), Box<dyn Error>> {
         discovery.shutdown();
     });
 
-    let mut storage = SqliteStorage::open(&database)?;
     println!(
         "MeshSync node '{}' listening on {}",
         peer_id, actual_address

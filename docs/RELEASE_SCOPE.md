@@ -15,16 +15,16 @@
 
 ## Validation completed
 
-The project validation record includes:
+The last recorded successful CI run validated:
 
-- Windows 7 executable compatibility check.
-- Windows 11 executable compatibility check.
-- Physical-device LAN connectivity checks.
-- Authenticated QUIC connection validation.
-- SQLite operation transfer validation.
-- Repeat synchronization and duplicate-operation handling checks.
-- Security review.
-- GitHub Actions build, quality and security workflow.
+- Workspace formatting, tests, Clippy and dependency audit on Ubuntu.
+- Windows x64 release compilation.
+- Compilation for the Windows 7 target using nightly Rust.
+- QUIC/TLS identity and SQLite transfer tests using loopback.
+
+See the [acceptance record](V0.2.0_ACCEPTANCE.md) for the CI run and limitations. Physical-device LAN connectivity and Windows 7 runtime behavior are not established by these checks.
+
+The project owner has separately reported successful physical-device QUIC testing; the test setup and results are not yet recorded here. Windows 7 runtime behavior remains unverified.
 
 ## Not included / not guaranteed
 

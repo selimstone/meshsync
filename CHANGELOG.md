@@ -2,6 +2,16 @@
 
 All notable MeshSync changes are documented here.
 
+## Unreleased
+
+### Documentation and validation
+
+- Added the missing node setup guide with certificate, firewall, and two-peer transfer instructions.
+- Clarified that the recorded Windows 7 job compiles a target but does not test runtime compatibility, and that existing QUIC integration tests use loopback rather than physical computers.
+- Declared Rust 1.89 as the workspace MSRV based on the locked dependency requirements.
+- Extended CI with workspace checks, tests, Rust 1.89 MSRV validation, package verification, and explicit Windows MSVC setup.
+- Fixed daemon startup ordering so a database-open failure occurs before starting the background mDNS discovery thread.
+
 ## 0.2.x Release Line — 2026-12-23
 
 ### Published Crate Versions

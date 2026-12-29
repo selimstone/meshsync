@@ -2,9 +2,11 @@
 
 MeshSync node runtime and command-line application.
 
-The executable supports peer discovery, daemon operation, and synchronization with another node.
+The executable supports peer discovery, daemon operation, and one-way operation-log transfer to a daemon peer. It does not automatically select a discovered peer or provide bidirectional synchronization in a single command.
 
 ## Build
+
+Building requires Rust 1.89 or newer, CMake, and a C compiler for native dependencies. On Windows, install Visual Studio C++ Build Tools with the MSVC linker and Windows SDK.
 
 ```powershell
 cargo build --release -p meshsync-node
@@ -47,4 +49,4 @@ mDNS discovery is intended for the local network. Discovery results are not auth
 - No distributed transaction guarantee is claimed.
 - Keep backups of SQLite databases during testing.
 
-See [the full user guide](../../docs/USER_GUIDE.md) for setup, network checks, and troubleshooting.
+See [the full user guide](../../docs/USER_GUIDE.md) for certificate setup, two-node examples, network checks, Windows 7 compatibility notes, and troubleshooting.
