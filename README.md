@@ -1,5 +1,7 @@
 # MeshSync
 
+**Read this in: [English](README.md) · [Türkçe](README.tr.md) · [Deutsch](README.de.md)**
+
 MeshSync is an experimental Rust-based, offline-first peer-to-peer data replication system designed for local networks.
 
 The 0.2.x release line includes SQLite-backed operation persistence, LAN peer discovery, authenticated QUIC communication, and operation-log synchronization.
