@@ -6,7 +6,6 @@ The 0.2.x release line includes SQLite-backed operation persistence, LAN peer di
 
 > **Status: Experimental.** MeshSync has undergone functional and security-focused testing, but it is not independently security-audited or production-certified.
 
-
 <p align="center">
   <a href="https://github.com/sponsors/selimstone">
     <img src="https://img.shields.io/badge/Sponsor-Selim%20on%20GitHub-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor on GitHub" />
@@ -54,6 +53,24 @@ cargo add meshsync-sync
 | `meshsync-discovery` | mDNS/DNS-SD peer discovery |
 | `meshsync-transport` | Authenticated QUIC transport |
 | `meshsync-node` | Node runtime and CLI |
+
+## Architecture and data flow
+
+```mermaid
+flowchart LR
+    CLI[meshsync-node CLI] --> Core[meshsync-core<br/>operations and causal metadata]
+    Core --> Storage[(Local SQLite<br/>operation log)]
+    CLI --> Discovery[meshsync-discovery<br/>mDNS / known address]
+    Discovery -->|Peer locator only| CLI
+    CLI --> Sync[meshsync-sync]
+    Sync --> Transport[meshsync-transport<br/>authenticated QUIC]
+    Transport <-->|TLS validation, peer allow-list,<br/>fingerprint checks, bounded operation transfer| Peer[Remote MeshSync node]
+    Peer --> RemoteStorage[(Peer SQLite<br/>operation log)]
+    Storage --> Sync
+    Sync -->|Validated sync operations| Storage
+```
+
+Each node persists operations locally. Discovery only supplies a possible peer address; it does not establish trust. Nodes authenticate the QUIC connection and apply configured peer identity and certificate checks before exchanging bounded operation-log pages. The CRDT workspace component remains a placeholder, not a completed conflict-resolution engine.
 
 ## Build from source
 
